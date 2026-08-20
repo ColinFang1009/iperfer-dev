@@ -1,0 +1,321 @@
+* iPerfer: Sockets, Mininet, and Performance                            :TOC_3:
+:PROPERTIES:
+:CUSTOM_ID: assignment-1-sockets-mininet-performance
+:END: 
+
+  - [[#overview][Overview]]
+    - [[#before-you-begin][Before you begin]]
+    - [[#learning-outcomes][Learning Outcomes]]
+  - [[#part-1-mininet-tutorial-not-graded][Part 1: Mininet Tutorial (Not Graded)]]
+    - [[#downloading-and-installing-a-vm][Downloading and Installing a VM]]
+    - [[#mininet-walkthrough][Mininet Walkthrough]]
+  - [[#part-2-write-iperfer][​Part 2: Write iPerfer]]
+    - [[#starter-code][Starter Code]]
+    - [[#server-mode][Server Mode]]
+    - [[#client-mode][Client Mode]]
+    - [[#implementation-notes][Implementation Notes]]
+    - [[#debugging-and-testing][Debugging and Testing]]
+  - [[#part-3-create-a-custom-topology][​Part 3: Create a Custom Topology]]
+  - [[#testing-and-submission][​Testing and Submission]]
+    - [[#tips-for-working-with-the-grader][Tips for working with the grader]]
+    - [[#submission][Submission]]
+  - [[#acknowledgements][Acknowledgements]]
+
+** Overview
+:PROPERTIES:
+:CUSTOM_ID: overview
+:END:
+
+[[https://iperf.fr/][iPerf]] is a tool used to measure network bandwidth. It functions as a speed test tool for network connections. You may have used it without knowing it. For example, if you have used any speed test tool to test the bandwidth of you home broadband connection, you've likely used =iPerf= or a variant thereof.
+
+In this assignment, you will write your own version of =iPerf=, called =iPerfer=, in C/C++ using sockets. 
+
+*** Before you begin
+:PROPERTIES:
+:CUSTOM_ID: before-you-begin
+:END:
+
+Before you begin, fill out the information requested in [[./whoami.txt][this file]], so we can assign you scores correctly. *Failure to do this before the final submission deadline will result in an automatic 5% deduction.*
+
+After you have done this:
+- if you have never used Git and GitHub before, this [[./github_basics.org][tutorial]] gives you all the information you will need about using GitHub.
+- thereafter, you may begin with the subsequent steps of the assignment.
+
+*** Learning Outcomes
+:PROPERTIES:
+:CUSTOM_ID: learning-outcomes
+:END:
+
+After completing this programming assignment, students should be able
+to:
+- Write applications that use sockets to transmit and receive data
+  across a network.
+- Run these applications on an =emulated= network that runs inside a VM.
+- Understand how latency and throughput are impacted by link characteristics and multiplexing.
+
+** Part 1: Mininet Tutorial (Not Graded)
+
+Before you write or test =iPerfer=, you will learn how to use Mininet to create virtual networks and run simple experiments. According to the [[http://mininet.org/][Mininet website]], /Mininet creates a realistic virtual network, running real kernel, switch and application code, on a single machine (VM or native), in seconds, with a single command./ We will use Mininet in programming assignments throughout the semester.
+
+*** Downloading and Installing a VM
+:PROPERTIES:
+:CUSTOM_ID: downloading-and-installing-a-vm
+:END:
+
+For this, and subsequent assignments, we provide you with a VM that contains Mininet (and other software you will need) installed. Follow these [[./vm_setup.org][instructions]] to download and install your VM. After installation, log in to your VM and type =sudo mn= to run Mininet.
+
+*** Mininet Walkthrough
+:PROPERTIES:
+:CUSTOM_ID: mininet-walkthrough
+:END:
+
+Once you have a VM with Mininet installed, you should complete the following sections of the standard [[http://mininet.org/walkthrough/][Mininet walkthrough]]:
+- All of Part 1, except the section "Start Wireshark"
+- The first four sections of Part 2---"Run a Regression Test", "Changing
+  Topology Size and Type", "Link variations", and "Adjustable Verbosity"
+- All of Part 3
+
+At some points, the walkthrough will talk about software-defined networking (SDN) and OpenFlow. We will discuss these during the semester, so you do not need to understand what they mean right now; you just need to know how to run and interact with Mininet. We will review using Mininet in discussion as well.
+
+#+begin_quote
+*NOTE:* You do not need to submit anything for part-1 of the assignment.
+This portion is meant to help your understanding of Mininet for this and
+future assignments.
+#+end_quote
+
+** ​Part 2: Write iPerfer
+:PROPERTIES:
+:CUSTOM_ID: part-2-write-iperfer
+:END:
+
+In this portion of the assignment, you will write your own version of =iPerf= to measure network bandwidth. Your tool, called =iPerfer=, will send and receive TCP packets between a pair of hosts using sockets. All the source code files for this part should be placed in the =iPerfer= subfolder within the =Assignment= folder in the repo. See [[#testing-and-submission][Testing and Submission]] for details.
+
+#+begin_quote
+*NOTE:* You should refer to [[https://beej.us/guide/bgnet/html/][Beej's Guide to Network Programming Using Internet Sockets]] for socket programming.
+#+end_quote
+
+Your tool should operate in either client or server mode based on specific flags passed as arguments to the executable. When operating in client mode, =iPerfer= will send TCP packets to a specific host for a specified time window and track how much data was sent during that time frame; it will calculate and display the bandwidth based on how much data was sent in the elapsed time. When operating in server mode, =iPerfer= will receive TCP packets and track how much data was received during the lifetime of a connection; it will calculate and display the bandwidth based on how much data was received and how much time elapsed during the connection.
+
+*** Starter Code
+:PROPERTIES:
+:CUSTOM_ID: starter-code
+:END:
+
+In the ~iPerfer~ directory, we have provided you with skeletal starter code for iPerfer. We give you code for argument parsing, so you can focus on implementing only the part of the assignment that focuses on networking concepts. We also provide you with a complete ~Makefile~. 
+
+A few ground rules:
+- You should *not* modify the ~Makefile~.
+- You should *not* add any additional ~.h~ or ~.c~ files.
+- You should *not* change any existing line of code.
+
+Aside from these, you can modify the provided starter code in any way you like. For example, you can add new variables to the provided classes, or add new member/helper functions.
+
+If you have not used GitHub before, be sure to read [[./github_basics.org][the git tutorial]] we have provided. In particular, you should commit and push to GitHub often to avoid losing your work.
+
+We will use your final commit to grade your project.
+
+*** Server Mode
+:PROPERTIES:
+:CUSTOM_ID: server-mode
+:END:
+
+To operate =iPerfer= in server mode, it should be invoked as follows:
+
+=$ ./iPerfer -s -p <listen_port>=
+
+- =-s= indicates this is the =iPerfer= server which should consume data
+- =listen_port= is the port on which the host is waiting to consume data; the port should be in the range =1024 ≤ listen_port ≤ 65535=.
+
+#+begin_quote
+For simplicity, we give you the code that parses the program arguments.
+#+end_quote
+
+When running as a server, =iPerfer= must listen for TCP connections from a client and receive data as quickly as possible. It should then wait for some kind of message from the client indicating it is done sending data (we will call this a FIN message). The server should then send the client an acknowledgement to this FIN message. It is up to you to decide the format of these FIN and acknowledgement messages.
+
+Data should be read in chunks of 1000 bytes from the socket. This size indicates the data written into and read from the socket. You shouldn't include the size of any headers that the socket or underlying layers in the network may add while sending the data. Keep a running total of the number of data bytes received. Note that the FIN and the associated acknowledgement need not be 1000 bytes long.
+
+After the client has closed the connection, =iPerfer= server must print a one-line summary in the following format:
+
+=Received=X KB, Rate=Y Mbps=
+
+where X stands for the total number of bytes received (in kilobytes), and Y stands for the rate at which traffic could be read in megabits per second (Mbps). Note X should be an integer and Y should be a decimal with three digits after the decimal mark. There are no characters after the =Mbps=, and there should be a newline.
+
+For example: =Received=6543 KB, Rate=5.234 Mbps=
+
+The =iPerfer= server should shut down gracefully after it handles one connection from a client.
+
+#+begin_quote
+*Note:* Please use =setsockopt= to allow reuse of the port number, this will make your life easier for testing and will allow you to pass the autograder, which runs the =iPerfer= server with the same port number each time. 
+#+end_quote
+
+*** Client Mode
+:PROPERTIES:
+:CUSTOM_ID: client-mode
+:END:
+
+To operate =iPerfer= in client mode, it should be invoked as follows:
+
+=$ ./iPerfer -c -h <server_hostname> -p <server_port> -t <time>=
+
+- =-c= indicates this is the =iPerfer= client which should generate data
+- =server_hostname= is the hostname or IP address of the =iPerfer= server which will consume data
+- =server_port= is the port on which the remote host is waiting to consume data; the port should be in the range 1024 ≤ =server_port= ≤ 65535
+- =time= is the duration in seconds for which data should be generated. We will only test this with an integer value (i.e feel free to use time.h).
+
+#+begin_quote
+For simplicity, we give you the code for parsing these arguments.
+#+end_quote
+
+When running as a client, =iPerfer= must establish a TCP connection with the server and send data as quickly as possible for =time= seconds. Data should be sent in chunks of 1000 bytes and the data should be all zeros. Keep a running total of the number of bytes sent. After the client finishes sending its data, it should send a FIN message and wait for an acknowledgement before exiting the program.
+
+=iPerfer= client must print a one-line summary in the following format:
+
+=Sent=X KB, Rate=Y Mbps=
+
+where X stands for the total number of bytes sent (in kilobytes), and Y stands for the rate at which traffic could be read in megabits per second (Mbps). Note X should be an integer and Y should be a decimal with three digits after the decimal mark. There are no characters after the =Mbps=, and there should be a newline.
+
+For example: =Sent=6543 KB, Rate=5.234 Mbps=
+
+You should assume 1 kilobyte (KB) = 1000 bytes (B) and 1 megabyte (MB) = 1000 KB. As always, 1 byte (B) = 8 bits (b).
+
+#+begin_quote
+*NOTE:* When calculating the rate, *do not* use the =time= argument, rather measure the time elapsed from when the client first starts sending data to when it receives its acknowledgement message.
+#+end_quote
+
+You should receive the same number of bytes on the server as you sent from the client. However, the timing on the server may not perfectly match the timing on the client. Hence, the bandwidth reported by client and server may be slightly different.
+
+*** Implementation Notes
+
+You should use the OS's socket API (e.g., calls like =socket()=, =listen()=, =accept()= etc.). Do *NOT* use any libraries (like ~boost~) that provide higher level APIs for networking. This is a networking class, and we're trying to get you to appreciate the [[https://en.wikipedia.org/wiki/POSIX][POSIX]] networking APIs.
+
+You should *not* need to use threads in your implementation. If you do, you are making the implementation more complex than it needs to be.
+
+*** Debugging and Testing
+
+When developing your code, we recommend that you start debugging and testing in steps.
+
+*Without Mininet*. First start by running the server and client as separate processes on your machine.
+
+For example, the following commands will run client and server as two processes on the same machine. 
+
+#+begin_src shell
+% ./iPerfer -s -p 8888
+$ ./iPerfer -c -h 127.0.0.1 -p 8888 -t 20
+#+end_src
+
+#+begin_quote
+TIP: This kind of testing does not require Mininet. So, you should be able to test outside the VM. For example, you can run these commands on a Mac terminal, or, on [[https://learn.microsoft.com/en-us/windows/wsl/about][WSL]] on Windows if you have that installed.
+
+NOTE: When you test this way, the bandwidth numbers will be rather high so you should not assume that your code will pass the Mininet tests. This is because, without Mininet, the packets are being sent directly from the client process to the server. Mininet emulates a network link (it throttles the rate at which packets are sent over the link), so when you run Mininet tests, you will see more realistic bandwidths.
+#+end_quote
+
+As you debug your code, we *extremely strongly* recommend that you invest in debugging using =gdb=. If you have not used =gdb= before, please spend a little time going over this [[../gdb_tutorial.org][GDB tutorial]]. (Even if you have, you might consider reviewing the section on how to use =gdb= with Mininet).
+
+*With a Simple Mininet Topology*. Once you get to this point, you might want to design a small Mininet topology with three nodes: a sending host, a receiving hosts, with a router in between. If both hosts are connected to the router using a 10 Mbps link, you should expect =iPerfer= to get about 8-9 Mbps; if you don't, something is wrong with your program. If it works, try different Mininet topologies.
+
+To create a Mininet topology with one switch and two hosts connected by 10 Mbps links, you can use the following Python script:
+
+#+begin_src python
+from mininet.net import Mininet
+from mininet.cli import CLI
+from mininet.topo import Topo
+from mininet.link import TCLink
+
+class TestTopo(Topo):
+    def build(self):
+        # Create hosts
+        host1 = self.addHost('h1')
+        host2 = self.addHost('h2')
+        # Create switch
+        switch = self.addSwitch('s1')
+        # Add links with 10Mbps bandwidth
+        self.addLink(host1, switch, bw=10)
+        self.addLink(host2, switch, bw=10)
+
+if __name__ == '__main__':
+    topo = TestTopo()
+    net = Mininet(topo=topo, link=TCLink)
+    net.start()
+    # Invoke the CLI
+    CLI(net)
+#+end_src
+
+To run this script, save it as =custom_topo.py= and execute it in the terminal with the command:
+
+#+begin_src bash
+sudo python custom_topo.py
+#+end_src
+
+This will create the specified topology and open the command-line interface. Then, you can open two xterms, one each on =h1= and =h2=, using the following command =xterm h1 h2=. You can then run the =iPerfer= server on one xterm (say =h1=) and the client on the other (say =h2=). This will cause your packets to be sent using Mininet's network emulation. If your program works correctly, you should be able to get a bandwidth of 8-9 Mbps (around the middle of the semester, we will see why you will never get the full 10 Mbps).
+
+To be sure that your program works, you can change the bandwidths and try to see what results you get. In the script above, change the line with =bw=10= to something else and test your implementation.
+
+At this point, you might be able to start using the =grader.py= testing script.
+
+*Running the testing script.* We provide a testing script as a standalone executable as a black-box test for your iPerfer implementation along with tests for the remaining sections of this assignment. When you use this script, make sure to disable any print statements you might have added for debugging, otherwise you may not pass the tests. See [[#testing-and-submission][Testing and Submission]] for details. *Do not use this until your reasonably confident that your implementation works*. [[#part-3-measurements-in-mininet][Part 3]] of this assignment deals with measuring link characteristics within Mininet. You may use your iPerfer tool to make some of these measurements.
+
+Finally, we *highly recommend* that you follow this procedure for *every* assignment. You can save yourself a world of pain if you develop and debug this way, especially if this is the first time you're writing networked applications. For subsequent assignments, we will not give you Mininet topologies to test, but expect you to create your own Mininet networks for testing.
+
+** ​Part 3: Create a Custom Topology
+
+For the last part of this assignment, you will add to a given python script to create the network topology shown below in Mininet.
+[[file:./.images/custom_topology.png]]
+
+This topology has 3 constrained links whose characteristics are shown in the image. The links that connect hosts to switches are unconstrained.
+
+The starter code for this script named =custom_topology.py= is available in the =Assignment= folder. You are required to fill in the parts of the script where the topology is defined and the =get_mininet_instance= function which returns the =Mininet= object. You should use the exact same names (case-sensitive) for hosts as switches as shown in the figure. Hosts are named =h#= and switches are named =s#=. You might find looking into the source code for =assignment1_topology.py= particularly helpful. Do NOT change the names of the files or functions or the testing script may not work as intended.
+
+** ​Testing and Submission
+
+We provide you with a grader that runs several tests on your assignment. You can use this while you are developing your assignment. The points that you get when running the grader will be the score we will assign to you for the assignment.
+
+All source files for =iPerfer= should be in the =iPerfer= folder under =Assignment=; the folder includes a =Makefile= to compile the sources. When you run =make= in this directory, it will create an =iPerfer= executable. When you run =make clean=, it will clean auto-generated files (~.o~ files and the executable).
+
+You should complete the =custom_topology.py= file as described in Part 3.
+
+The grader is available in the =grader= directory. You can invoke it, from the top-level directory as:
+
+#+begin_example
+```
+sudo python3 grader/grader.py
+```
+
+You may optionally pass a `-v` flag to enable additional log output for the iPerfer tests run by the grader.
+#+end_example
+
+The grader consists of 2 separate test suites. The first suite tests your =iPerfer= implementation. This suite tests the following aspects of =iPerfer=: 1. Format of your iPerfer output, and 2. Correctness of iPerfer output (both the =Sent= and =Received= values as well as =Rate=).
+
+Because of the guarantees of TCP, both Sent and Received should be the same. The =Rate= is tested by first running =iperf= over a link, then comparing your =iPerfer= output to the result giving a reasonable margin for error.
+
+The second test suite checks your implementation of the custom topology described in Part 3. Tests in this suite evaluate the basic structure of the topology as well as the parameters of the constrained links. To measure these parameters, we run =ping= and =iperf= across selected nodes and compare the results to the expected values giving a reasonable margin for error.
+
+*** Tips for working with the grader
+:PROPERTIES:
+:CUSTOM_ID: tips-for-working-with-the-grader
+:END:
+
+- Do not modify the folder structure or format of any specified files.
+- Ensure that you always run the grader from the folder where it is located - /i.e.,/ the root of =Assignment= folder. The grader relies on relative paths from this location and may fail if you run the grader from any other location.
+- While running Mininet with a constrained link you may see a warning in the console which suggests =Consider r2q change=. This is expected and should not affect your results.
+- Run =sudo mn -c= between successive runs of the grader, especially if you run the grader multiple times in quick succession.
+- When a test fails, the grader should usually complete running all the other tests. The error messages or assertion failures of the failed tests usually show up towards the end of the grader output.
+- Since the grader is measuring performance, some level of variance is expected. If your throughput values are lower than expected, make sure that your system (both the host and the VM) is not under heavy load. If you have an older machine with low performance, we recommend that you try running your solution on a newer machine to identify if it is a machine performance related issue.
+- The grader currently does not support running only a specific test or test suite. You can work around this by causing some tests to fail fast. For instance, if you are only interested in the test suite that checks the mininet measurements, you can temporarily rename the =Makefile= in the =iPerfer= directory. This would result in the iPerfer test suite failing fast and moving to the mininet measurement tests quickly.
+- Some tests take time to execute, since they may have to set up Mininet, run the =iPerfer= client and server and obtain the results.
+
+*** Submission
+:PROPERTIES:
+:CUSTOM_ID: submission
+:END:
+
+1. Commit and =git push= your work to the github repository we provided for the assignment.
+2. Navigate to your github repo and verify that your latest changes are visible.
+
+When grading your assignment, we will *ONLY* pull from your assigned repository, and only look at commits before the deadline. We will grade your submission by running the grader on a fresh copy of the VM we have provided. You will get the score indicated by the grader.
+
+** Acknowledgements
+:PROPERTIES:
+:CUSTOM_ID: acknowledgements
+:END:
+
+This programming assignment is based on programming assignments for EECS489 at UMich which in turn was adapted from Aditya Akella's Assignment 1 from Wisconsin CS 640: Computer Networks. Abhiram Haridas (USC) adapted it for CS 353.

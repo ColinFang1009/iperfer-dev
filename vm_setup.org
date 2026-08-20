@@ -1,0 +1,176 @@
+* VM Setup Instructions					:TOC:
+:PROPERTIES:
+:CUSTOM_ID: vm-setup-instructions
+:END:
+
+  - [[#preliminaries][Preliminaries]]
+  - [[#vmware-workstation-pro-windows][VMWare Workstation Pro (Windows)]]
+  - [[#vmware-fusion-intel-based-mac][VMWare Fusion (Intel-based Mac)]]
+  - [[#virtualbox-windows-and-intel-macs][VirtualBox (Windows and Intel Macs)]]
+  - [[#utm-apple-silicon-macs][UTM (Apple Silicon Macs)]]
+
+** Preliminaries
+:PROPERTIES:
+:CUSTOM_ID: preliminaries
+:END:
+
+Follow the instructions below to set up the VM on your laptop. We have provided separate instructions for Windows (which also applies for Intel based Macs) and Apple Silicon Macs.
+
+Once you have downloaded and installed your VM, you can use the following credentials to log in:
+
+#+begin_example
+    login: net_user
+    password: whois@43
+#+end_example
+
+The VM already comes pre-installed with the basic software you will need for the assignments. =net_user= has sudo access enabled, so you can install any additional software you need in order to debug and develop code. *NOTE:* You solutions must not rely on additional software to work; we will test your submission on a copy of the VM we provide.
+
+Finally, we recommend that you start with a fresh copy of the VM at the start of each assignment.
+
+#+begin_quote
+*IMPORTANT*: Do not upgrade any of the packages in the VM or the VM's kernel. If you do, our grading scripts might not work correctly.
+#+end_quote
+
+** VMWare Workstation Pro (Windows)
+:PROPERTIES:
+:CUSTOM_ID: vmware-for-windows
+:END:
+
+If you have a Windows laptop or desktop, or an Intel-based Mac (most recent Macs are *not* Intel-based), you should use VMWare. You have to use VMWare Workstation Pro for Windows, while use VMWare Fusion for Intel-based Mac (see below).
+
+1. Download the =CS353-VM.ova= file from [[https://drive.google.com/drive/folders/1FOArSYc789QtkKRtahiRcdGMGzrziA5m?usp=sharing][Google Drive]]. Ensure that you download the file with the =.ova= extension.
+2. Download VMware Workstation Pro for Windows using information on this  [[https://knowledge.broadcom.com/external/article?articleNumber=344595][article]]. Click on the link that says [[https://support.broadcom.com/group/ecx/productdownloads?subfamily=VMware%20Workstation%20Pro&freeDownloads=true][VMWare Workstation Pro Download]]. This link takes you to a Broadcom site (Broadcom owns VMware). You will first need to set up an account before you can download VMWare Workstation Pro, as follows:
+   - Register an account using your university/personal email address.
+   - Fill in the details.
+   - Signin using the email address as username and the password you set.
+   - Now click on the link again to download VMWare Workstation Pro.
+   - Click on the latest version (for now it's 17.6.4) to download the installer.
+   - Click on "Terms and Conditions" link and then check the box to accept the terms and conditions.
+   - Now the download button will unfreeze.
+3. Run the downloaded installer, and install by accepting all the default options.
+4. After installing VMware Workstation Pro, run the application and click File --> Open --> select the CS353-VM.ova file --> Open.
+5. Upon receiving an "import failed because <file_path> did not pass OVF specification conformance or virtual hardware compliance checks", click "Do not show this message again" and then "Retry" to finish importing the VM.
+6. After importing the VM, click on it, then click "Edit virtual machine settings," then "Add..." then "Network Adapter" then "Finish".
+7. Power on the VM and log in using the credentials given above.
+
+#+begin_quote
+TIP: If you prefer to develop code within the VM and push to git, you will need to:
+- Launch the VM, log into GitHub and use `ssh-keygen` to give the VM
+access to your GitHub repositories.
+- Install VSCode or your favorite development framework on the VM
+- Clone your assignment repository and run =code .= (for VSCode) from the root of the repository to begin editing your assignment.
+#+end_quote
+
+#+begin_quote
+TIP 2: If instead you prefer to develop on the host machine (e.g., on the laptop on which you're running VMware), you will need to set up shared folders.
+
+To do this, take the following steps:
+1. Open the VM settings, go to the Options tab and enable Shared Folders. Add a folder on your windows machine that you would like to share. For example, suppose you have a folder called =CS353= that you want to share.
+2. Start the 353 VM.
+3. Open a terminal and execute the command =sudo mkdir /mnt/hgfs=. It will ask you for a password. Enter the password listed above. *You will need to do this only once*.
+4. Then, enter the following command: =sudo vmhgfs-fuse .host:/ /mnt/hgfs/ -o allow_other -o uid=1000=. *You will need to do this each time you log into the VM*. You can automate this by running a shell script. Ask your favorite AI chatbot on how to set up a shell script. For advanced Linux users, you can also add this shared folder to [[https://askubuntu.com/questions/29284/how-do-i-mount-shared-folders-in-ubuntu-using-vmware-tools][/etc/fstab]].
+5. You should then be able to do =cd /mnt/hgfs/CS353= to see all the files. (You may need to specify a different path if, in step 1, your shared folder is named differently).
+
+After this, you should be able to develop your code in Windows, then compile and test inside the 353 VM.
+#+end_quote
+
+#+begin_quote
+TIP 3: You can also develop on your host machine using remote development tools like SSH or Visual Studio Code's Remote - SSH extension. The development happens on your host machine, but the code stays on the VM, which allows you to compile and test your code inside VM.
+
+To do this, take the following steps:
+
+1. Check the IP address of your VM by running =ifconfig= from the terminal inside the VM. Look for the IP address associated with the =ens33= interface.
+2. Set up SSH access to your VM by generating an SSH key pair on your host machine using =ssh-keygen= command and adding the public key (content of =.pub= file under =~/.ssh=) to the VM's =~/.ssh/authorized_keys= file.
+3. Use the terminal command: =ssh net_user@<ip_address>= or use the Remote - SSH extension from Visual Studio Code to connect to your VM.
+
+After this, you should be able to remotely develop your code in Windows. This is a powerful way to work with any remote machine (think about cloud servers).
+#+end_quote
+
+** VMWare Fusion (Intel-based Mac)
+:PROPERTIES:
+:CUSTOM_ID: vmware-for-mac
+:END:
+
+1. Download the =CS353-VM.ova= file from [[https://drive.google.com/drive/folders/1FOArSYc789QtkKRtahiRcdGMGzrziA5m?usp=sharing][Google Drive]]. Ensure that you download the file with the =.ova= extension.
+2. Download VMware Fusion for Intel-based Mac using information on this [[https://www.vmware.com/products/desktop-hypervisor/workstation-and-fusion][page]]. Click on the link from the page or follow this link [[https://support.broadcom.com/group/ecx/productdownloads?subfamily=VMware%20Fusion&freeDownloads=true][VMWare Fusion Download]]. This link takes you to a Broadcom site (Broadcom owns VMware), and you will first need to set up an account before you can download VMWare Fusion.
+   
+   - Register an account using your university/personal email address.
+   - Fill in the details.
+   - Signin using the email address as username and the password you set.
+   - Now click on the link again to download VMWare Fusion.
+   - Click on the latest version (for now it's 13.6.4) to download the installer.
+   - Click on "Terms and Conditions" link and then check the box to accept the terms and conditions.
+   - Now the download button will unfreeze.
+
+3. Run the downloaded installer, and install by accepting all the default options.
+4. After installing VMware Fusion, run the application and click File --> Import --> Choose File --> select the CS353-VM.ova file --> Continue --> Follow the default configiration.
+5. Upon receiving an "import failed because <file_path> did not pass OVF specification conformance or virtual hardware compliance checks", click "Do not show this message again" and then "Retry" to finish importing the VM.
+6. After importing the VM, click "Virtual Machine" --> Settings --> "Add Device..." --> "Network Adapter" --> "Add..." --> Check "Connect Network Adapter" --> Keep the default selection "Share with my Mac" --> Click "Show All". You should now see "Network Adapter" under Removable Devices.
+7. Power on the VM and log in using the credentials given above.
+
+#+begin_quote
+TIP: Follow the tips described under VMWare Workstation Pro section above for development. The shared folder settings in VMWare Fusion can be found here "Virtual Machine" --> Settings --> Sharing.
+#+end_quote
+
+** VirtualBox (Windows and Intel Macs)
+:PROPERTIES:
+:CUSTOM_ID: virtualbox-windows-and-intel-macs
+:END:
+
+If you have a Windows laptop or desktop, or an Intel-based Mac (most
+recent Macs are *not* Intel-based), you can also use VirtualBox. We recommend using VMWare, but if for some reason that doesn't work, VirtualBox might work.
+
+1. Download the latest version of [[https://www.virtualbox.org/][VirtualBox]].
+2. Download the =CS353-VM.ova= file from [[https://drive.google.com/drive/folders/1FOArSYc789QtkKRtahiRcdGMGzrziA5m?usp=sharing][Google Drive]]. Ensure that you download the file with the =.ova= extension. Import the VM image to create a new Virtual Machine.
+3. After the import is complete, go to the VM settings. Check the RAM
+   assigned. If the value is too small or too large, set it to an
+   appropriate value like 4096MB. Set the CPU cores to the number of
+   cores available on your machine. Ensure that the CPU cores set is not
+   more than the available number of cores on your system. VirtualBox
+   usually shows a warning in this scenario.
+4. Enable Network, Audio and USB. The image is exported with most of
+   these turned off to avoid compatibility issues. You should be able to
+   enabled them with the default settings.
+5. Start the VM and log in with the credentials mentioned above. You
+   should have internet access in the VM. Check if mininet is available
+   by running =sudo mn= from the terminal.
+6. The virtual machine image does not have shared folders. You may want
+   to enable these to push/pull code and other files to/from the VM. Or
+   you may choose to do this using GitHub, Google Drive, etc.
+
+#+begin_quote
+TIP: To shared folder with your host OS:
+1. Click on the "Device" tab, then select "Insert Guest Additions CD image" Also in the "Device" tab, add the target host folder to "Shared folders". Restart the VM. After that you may observe an external disk mounted on the guest os (named sf_{your shared folder name} in my case).
+2. Other links that may be helpful
+- https://askubuntu.com/questions/1181438/virtualbox-6-0-14-shared-folder-doesnt-appear-in-media
+- https://gist.github.com/estorgio/1d679f962e8209f8a9232f7593683265
+- https://www.youtube.com/watch?v=N4C5CeYfntE.
+#+end_quote
+
+#+begin_quote
+TIP: On Windows, you may need to assign more RAM to your VM, 7 GB or
+higher, to achieve consistent performance.
+#+end_quote
+
+** UTM (Apple Silicon Macs)
+:PROPERTIES:
+:CUSTOM_ID: utm-apple-silicon-macs
+:END:
+
+If you have a Mac laptop or desktop based on Apple Silicon (M1/M2/M3/M4
+chips), you can use UTM instead of VirtualBox.
+
+1. Download [[https://mac.getutm.app/][UTM]].
+2. Download the =CS353-VM.utm.zip= file from [[https://drive.google.com/drive/folders/1FOArSYc789QtkKRtahiRcdGMGzrziA5m?usp=sharing][Google Drive]].
+3. Unzip the file.
+4. In UTM, create a new VM and open the =CS353-VM.utm= file to load the VM image.
+5. After the import is complete, go to the VM settings (the rightmost
+   toolbar icon on the UTM app) and enable [[https://docs.getutm.app/settings-apple/devices/devices/][Network and Sound under Devices]] if they are not enabled already. You can keep the default settings for these.
+6. Start the VM and log in with the credentials mentioned above. You should have internet access in the VM. Check if mininet is available by running =sudo mn= from the terminal.
+
+#+begin_quote
+TIP: To share folders with the host on UTM, open the Nautilus file
+manager and click on "Other Locations" on the left. Your Mac host should
+show up. Clicking on it will open your home directory (after you type
+your Mac login and password).
+#+end_quote

@@ -1,0 +1,380 @@
+* Git and GitHub Basics                                                :TOC:
+:PROPERTIES:
+:CUSTOM_ID: git-and-github-basics
+:END:
+
+  - [[#introduction][Introduction]]
+  - [[#what-git-and-github-are][What Git and GitHub Are]]
+  - [[#one-time-setup][One-Time Setup]]
+  - [[#everyday-workflow][Everyday Workflow]]
+  - [[#useful-commands][Useful Commands]]
+  - [[#common-mistakes][Common Mistakes]]
+  - [[#minimal-cheat-sheet][Minimal Cheat Sheet]]
+
+** Introduction
+:PROPERTIES:
+:CUSTOM_ID: introduction
+:END:
+
+This document is a quick introduction to the Git commands you are most likely to need in this course. If you have used Git or GitHub before, feel free to skip this document.
+
+You are using Git to keep track of changes in your files, and GitHub to store a copy of your repository online. For this course, the most common tasks are:
+
+- checking what changed
+- saving work with a commit
+- sending your work to GitHub with a push
+- downloading the latest version from GitHub with a pull
+
+This tutorial does *not* focus on collaboration features such as branches, pull requests, or merge conflict resolution, because you will complete all assignments individually.
+
+** What Git and GitHub Are
+:PROPERTIES:
+:CUSTOM_ID: what-git-and-github-are
+:END:
+
+- *Git* is the version control tool installed on your computer.
+- *GitHub* is the website that stores your repository online.
+- A *repository* (or "repo") is the folder containing your project and its Git history.
+- A *commit* is a saved checkpoint in the history of your project.
+
+Think of Git as a very careful "save history" system for your code.
+
+** One-Time Setup
+:PROPERTIES:
+:CUSTOM_ID: one-time-setup
+:END:
+
+You usually only need to do this once per computer.
+
+Set your name:
+
+#+begin_src bash
+git config --global user.name "Your Name"
+#+end_src
+
+Set your email:
+
+#+begin_src bash
+git config --global user.email "your_email@example.com"
+#+end_src
+
+You can check your settings with:
+
+#+begin_src bash
+git config --global --list
+#+end_src
+
+Since we give you a GitHub repository, you do *not* need to run =git init=; the repository is already set up.
+
+** Everyday Workflow
+:PROPERTIES:
+:CUSTOM_ID: everyday-workflow
+:END:
+
+Most of your work will follow this pattern.
+
+*** 1. Move into your repository
+:PROPERTIES:
+:CUSTOM_ID: move-into-your-repository
+:END:
+
+#+begin_src bash
+cd path/to/your/repository
+#+end_src
+
+*** 2. See what Git notices
+:PROPERTIES:
+:CUSTOM_ID: see-what-git-notices
+:END:
+
+#+begin_src bash
+git status
+#+end_src
+
+This is the single most useful Git command. It shows:
+
+- which files changed
+- which files are ready to commit
+- which files are still untracked
+
+Run =git status= often.
+
+*** 3. See the actual changes
+:PROPERTIES:
+:CUSTOM_ID: see-the-actual-changes
+:END:
+
+#+begin_src bash
+git diff
+#+end_src
+
+This shows changes you made but have *not* staged yet.
+
+If you want to see changes that are already staged for commit:
+
+#+begin_src bash
+git diff --staged
+#+end_src
+
+*** 4. Stage the files you want to commit
+:PROPERTIES:
+:CUSTOM_ID: stage-the-files-you-want-to-commit
+:END:
+
+Stage one file:
+
+#+begin_src bash
+git add filename
+#+end_src
+
+Stage several files:
+
+#+begin_src bash
+git add file1 file2 file3
+#+end_src
+
+Stage all modified and new files in the current directory tree:
+
+#+begin_src bash
+git add .
+#+end_src
+
+Be careful with =git add .=. It may stage files you did not intend to include.
+
+*** 5. Commit your work
+:PROPERTIES:
+:CUSTOM_ID: commit-your-work
+:END:
+
+#+begin_src bash
+git commit -m "Implement client argument parsing"
+#+end_src
+
+A commit message should briefly describe what you changed.
+
+Good commit messages:
+
+- =Fix throughput calculation bug=
+- =Implement server-side receive loop=
+- =Update README with build instructions=
+
+Bad commit messages:
+
+- =stuff=
+- =update=
+- =final=
+
+*** 6. Push your commit to GitHub
+:PROPERTIES:
+:CUSTOM_ID: push-your-commit-to-github
+:END:
+
+#+begin_src bash
+git push
+#+end_src
+
+This sends your commits from your computer to GitHub.
+
+Important: =git commit= saves work in your local Git history, but *does not* upload it to GitHub. You usually want both:
+
+1. =git commit=
+2. =git push=
+
+*** 7. Pull before or after a work session
+:PROPERTIES:
+:CUSTOM_ID: pull-before-or-after-a-work-session
+:END:
+
+#+begin_src bash
+git pull
+#+end_src
+
+This downloads the latest changes from GitHub and updates your local copy.
+
+Because you are working individually, =git pull= is usually simple. It is still a good habit to run it:
+
+- before you start working, in case GitHub has newer changes
+- when switching between multiple computers
+
+** Useful Commands
+:PROPERTIES:
+:CUSTOM_ID: useful-commands
+:END:
+
+*** View commit history
+:PROPERTIES:
+:CUSTOM_ID: view-commit-history
+:END:
+
+#+begin_src bash
+git log
+#+end_src
+
+For a shorter version:
+
+#+begin_src bash
+git log --oneline
+#+end_src
+
+This lets you see previous commits and their messages.
+
+*** Check which remote repository you are connected to
+:PROPERTIES:
+:CUSTOM_ID: check-which-remote-repository-you-are-connected-to
+:END:
+
+#+begin_src bash
+git remote -v
+#+end_src
+
+This shows the GitHub repository URL associated with your local repository.
+
+*** See one file's changes
+:PROPERTIES:
+:CUSTOM_ID: see-one-files-changes
+:END:
+
+#+begin_src bash
+git diff filename
+#+end_src
+
+This is useful when you only want to inspect one file.
+
+*** Unstage a file
+:PROPERTIES:
+:CUSTOM_ID: unstage-a-file
+:END:
+
+If you used =git add= by mistake:
+
+#+begin_src bash
+git restore --staged filename
+#+end_src
+
+This removes the file from the staged area but keeps your edits.
+
+*** Discard local changes in one file
+:PROPERTIES:
+:CUSTOM_ID: discard-local-changes-in-one-file
+:END:
+
+If you want to throw away your uncommitted changes in a file:
+
+#+begin_src bash
+git restore filename
+#+end_src
+
+Be careful: this permanently deletes your uncommitted changes in that file.
+
+*** Clone a repository
+:PROPERTIES:
+:CUSTOM_ID: clone-a-repository
+:END:
+
+If you need to download a repository from GitHub onto a computer for the first time:
+
+#+begin_src bash
+git clone <repository-url>
+#+end_src
+
+Example:
+
+#+begin_src bash
+git clone git@github.com:username/repository.git
+#+end_src
+
+After cloning:
+
+#+begin_src bash
+cd repository
+#+end_src
+
+*** See ignored or untracked files
+:PROPERTIES:
+:CUSTOM_ID: see-ignored-or-untracked-files
+:END:
+
+#+begin_src bash
+git status --ignored
+#+end_src
+
+You usually do not need this, but it can help explain why a file is not being tracked.
+
+** Common Mistakes
+:PROPERTIES:
+:CUSTOM_ID: common-mistakes
+:END:
+
+*** "I committed, so my work is on GitHub."
+:PROPERTIES:
+:CUSTOM_ID: i-committed-so-my-work-is-on-github
+:END:
+
+Not necessarily. =git commit= is local. To send your work to GitHub, run:
+
+#+begin_src bash
+git push
+#+end_src
+
+*** "Why does Git say my file is untracked?"
+:PROPERTIES:
+:CUSTOM_ID: why-does-git-say-my-file-is-untracked
+:END:
+
+Git has noticed the file, but you have not added it yet. Run:
+
+#+begin_src bash
+git add filename
+#+end_src
+
+*** "I changed a file, but GitHub still shows the old version."
+:PROPERTIES:
+:CUSTOM_ID: i-changed-a-file-but-github-still-shows-the-old-version
+:END:
+
+You probably missed one of these steps:
+
+1. =git add filename=
+2. =git commit -m "Describe the change"=
+3. =git push=
+
+*** "Should I commit often?"
+:PROPERTIES:
+:CUSTOM_ID: should-i-commit-often
+:END:
+
+Yes. Small, meaningful commits are much better than one giant commit at the very end.
+
+** Minimal Cheat Sheet
+:PROPERTIES:
+:CUSTOM_ID: minimal-cheat-sheet
+:END:
+
+Typical work session:
+
+#+begin_src bash
+git pull
+git status
+git diff
+git add filename
+git commit -m "Describe the change"
+git push
+#+end_src
+
+Useful commands to remember:
+
+- =git status= :: see what changed
+- =git diff= :: see unstaged edits
+- =git add filename= :: stage a file
+- =git commit -m "message"= :: save a checkpoint locally
+- =git push= :: upload commits to GitHub
+- =git pull= :: download the latest version from GitHub
+- =git log --oneline= :: view previous commits
+- =git restore --staged filename= :: unstage a file
+- =git restore filename= :: discard local edits in a file
+
+If you are ever unsure what is happening, start with:
+
+#+begin_src bash
+git status
+#+end_src
