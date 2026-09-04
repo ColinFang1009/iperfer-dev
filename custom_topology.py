@@ -30,18 +30,10 @@ class CustomTopology(Topo):
         - `assignment1_topology.py` shows the basic Mininet API style used in
           this course and is a good reference when filling this in.
         """
-        # Create hosts
-        host1 = self.addHost('h1')
-        host2 = self.addHost('h2')
-        # Create switch
-        switch = self.addSwitch('s1')
-        # Add links with 10Mbps bandwidth
-        self.addLink(host1, switch, bw=10)
-        self.addLink(host2, switch, bw=10)
 
-        # raise NotImplementedError(
-        #     "TODO: add hosts, switches, and links for the custom topology"
-        # )
+        raise NotImplementedError(
+            "TODO: add hosts, switches, and links for the custom topology"
+        )
 
 
 def get_mininet_instance():
@@ -62,14 +54,5 @@ def get_mininet_instance():
 
     Do not call net.start() here. The testing code will start the network.
     """
-    topo = CustomTopology()
-    net = Mininet(topo=topo, link=TCLink)
 
-    return net
-    # raise NotImplementedError("TODO: return a Mininet instance for this topology")
-
-if __name__ == "__main__":
-    net = get_mininet_instance()
-    net.start()
-    # invoke the CLI so that you can test your topology manually
-    CLI(net)
+    raise NotImplementedError("TODO: return a Mininet instance for this topology")
