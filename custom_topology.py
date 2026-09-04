@@ -59,9 +59,9 @@ class CustomTopology(Topo):
         self.addLink(h10, s5)
 
 
-        self.addLink(s1, s4, bw=20, delay='100ms') # L1
-        self.addLink(s2, s5, bw=40, delay='120ms') # L2
-        self.addLink(s1, s3, bw=30, delay='160ms') # L3
+        self.addLink(s1, s4, bw=20, delay='50ms') # L1
+        self.addLink(s2, s5, bw=40, delay='60ms') # L2
+        self.addLink(s1, s3, bw=30, delay='80ms') # L3
 
 
         # raise NotImplementedError(
